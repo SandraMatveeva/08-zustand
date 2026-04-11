@@ -6,6 +6,10 @@ interface ResponseResult {
   totalPages: number;
 }
 
+// export async function getCategories(){
+//   return []
+// }
+
 export async function fetchNotes(search: string, page: number, tag: string = ''): Promise<ResponseResult> {
   let url = `https://notehub-public.goit.study/api/notes?search=${search}&page=${page}&perPage=12`
 
@@ -26,7 +30,7 @@ export async function fetchNotes(search: string, page: number, tag: string = '')
   return result.data;
 }
 
-type CreateNoteData = {
+export type CreateNoteData = {
   title: string;
   content: string;
   tag: string;

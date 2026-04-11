@@ -2,8 +2,8 @@
 
 import ErrorMessage from "@/components/ErrorMessage/ErrorMessage";
 import Loader from "@/components/Loader/Loader";
-import Modal from "@/components/Modal/Modal";
-import NoteForm from "@/components/NoteForm/NoteForm";
+// import Modal from "@/components/Modal/Modal";
+// import NoteForm from "@/components/NoteForm/NoteForm";
 import NoteList from "@/components/NoteList/NoteList";
 import Pagination from "@/components/Pagination/Pagination";
 import SearchBox from "@/components/SearchBox/SearchBox";
@@ -13,6 +13,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useDebouncedCallback } from "use-debounce";
 import css from "./page.module.css";
+import Link from "next/link";
 
 type NotesClientProps = {
   initialPage?: number;
@@ -27,7 +28,7 @@ export default function NotesClient({
 }: NotesClientProps) {
   const [page, setPage] = useState(initialPage);
   const [search, setSearch] = useState(initialSearch);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  // const [isModalOpen, setIsModalOpen] = useState(false);
 
   const { data, isLoading, error, isSuccess } = useQuery({
     queryKey: ["notes", page, search, tag],
@@ -40,8 +41,8 @@ export default function NotesClient({
     setPage(1);
   }, 300);
 
-  const openModal = () => setIsModalOpen(true);
-  const closeModal = () => setIsModalOpen(false);
+  // const openModal = () => setIsModalOpen(true);
+  // const closeModal = () => setIsModalOpen(false);
 
   const notes: Note[] = data?.notes ?? [];
   const isPagination = (data?.totalPages ?? 0) > 1;
@@ -58,18 +59,21 @@ export default function NotesClient({
         {isSuccess && isPagination && (
           <Pagination page={page} totalPages={totalPages} setPage={setPage} />
         )}
-        <button onClick={openModal} className={css.button}>
+        <Link href={"/notes/action/create"}>
+        <button  className={css.button}>
           Create note +
         </button>
+        </Link>
+        
       </header>
 
       <NoteList notes={notes} />
-
+{/* 
       {isModalOpen && (
         <Modal onClose={closeModal}>
           <NoteForm onClose={closeModal} />
         </Modal>
-      )}
+      )} */}
     </div>
   );
 }

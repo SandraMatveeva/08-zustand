@@ -8,6 +8,28 @@ import { fetchNoteById } from '@/lib/api';
 import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query';
 import NoteDetailsClient from './NoteDetails.client';
 
+
+export async function generateMetadata({ params }: {params: {id:string}}) {
+  const id = params.id;
+
+  const note = await fetch(`https://.../notes/${id}`).then(res => res.json());
+
+  return {
+    title: note.title,
+    description: note.content,
+    openGraph: {
+      title: note.title,
+      description: note.content,
+      url: `https://your-site-url.com/notes/${id}`,
+      images: [
+        {
+          url: "https://ac.goit.global/fullstack/react/notehub-og-meta.jpg",
+        },
+      ],
+    },
+  };
+}
+
 export default async function NoteDetails({ params }: { params: { id: string } }) {
   const { id } = await params;
 
