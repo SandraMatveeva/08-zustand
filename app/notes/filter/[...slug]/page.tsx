@@ -1,20 +1,31 @@
-import { fetchNotes } from '@/lib/api';
-import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query';
-import NotesClient from './Notes.client'
-import { Metadata } from 'next';
-
-
+import { fetchNotes } from "@/lib/api";
+import {
+  dehydrate,
+  HydrationBoundary,
+  QueryClient,
+} from "@tanstack/react-query";
+import NotesClient from "./Notes.client";
+import { Metadata } from "next";
 
 const tags = ["Todo", "Work", "Personal", "Meeting", "Shopping"];
 
-type Props = {
+type PageProps = {
   params: { slug: string[] };
 };
 
+type MetaDataProps = {
+  params: Promise<{
+    slug: string[];
+  }>;
+};
 
 // SEO
-export async function generateMetadata({ params}:Props): Promise<Metadata> {
-  const filter = params.slug?.join(", ") || "all";
+export async function generateMetadata({
+  params,
+}: MetaDataProps): Promise<Metadata> {
+
+  const { slug } = await params;
+  const filter = slug?.join(", ") || "all";
 
   return {
     title: `Notes filtered by ${filter}`,
@@ -32,9 +43,9 @@ export async function generateMetadata({ params}:Props): Promise<Metadata> {
   };
 }
 
-export default async function NotesPage({ params }: Props) {
+export default async function NotesPage({ params }: PageProps) {
   const initialPage = 1;
-  const initialSearch = '';
+  const initialSearch = "";
   const { slug } = await params;
   const queryClient = new QueryClient();
   let tag: string = slug[0]; // todo
@@ -45,17 +56,21 @@ export default async function NotesPage({ params }: Props) {
   //   tag = ''
   // }
   if (!tags.includes(tag)) {
-    tag = ''
+    tag = "";
   }
 
   await queryClient.prefetchQuery({
-    queryKey: ['notes', initialPage, initialSearch, tag],
+    queryKey: ["notes", initialPage, initialSearch, tag],
     queryFn: () => fetchNotes(initialSearch, initialPage, tag),
   });
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <NotesClient initialPage={initialPage} initialSearch={initialSearch} tag={tag} />
+      <NotesClient
+        initialPage={initialPage}
+        initialSearch={initialSearch}
+        tag={tag}
+      />
     </HydrationBoundary>
   );
 }
