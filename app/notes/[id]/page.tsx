@@ -9,13 +9,16 @@ import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query
 import NoteDetailsClient from './NoteDetails.client';
 import { Metadata } from 'next';
 
-type Props = {
-  params: { id:string };
+type MetaDataProps = {
+  params: Promise<{
+    id: string;
+  }>;
 };
 
+export async function generateMetadata({ params }: MetaDataProps): Promise<Metadata> {
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const id = params.id
+  const paramsResult = await params;
+  const id = paramsResult.id
 
   const note = await fetch(`https://.../notes/${id}`).then(res => res.json());
 

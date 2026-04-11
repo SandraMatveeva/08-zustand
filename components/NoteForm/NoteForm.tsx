@@ -1,5 +1,5 @@
 import styles from "./NoteForm.module.css";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createNote } from "@/lib/api";
 import type { CreateNoteData } from "@/lib/api";
 import { useNoteDraftStore } from "@/lib/store/noteStore";
@@ -9,6 +9,7 @@ export default function NoteForm({}) {
   const router = useRouter();
   const { draft, setDraft, clearDraft } = useNoteDraftStore();
   const handleCancel = () => router.push("/notes/filter/all");
+  const queryClient = useQueryClient();
 
   const handleChange = (
     event: React.ChangeEvent<
@@ -23,7 +24,8 @@ export default function NoteForm({}) {
 
   const { mutate } = useMutation({
     mutationFn: createNote,
-    onSuccess: () => {
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["notes"] });
       clearDraft();
       router.push("/notes/filter/all");
     },
