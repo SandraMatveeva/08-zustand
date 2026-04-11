@@ -1,18 +1,19 @@
 import { fetchNotes } from '@/lib/api';
 import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query';
 import NotesClient from './Notes.client'
+import { Metadata } from 'next';
 
 
 
 const tags = ["Todo", "Work", "Personal", "Meeting", "Shopping"];
 
 type Props = {
-  params: Promise<{ slug: string[] }>;
+  params: { slug: string[] };
 };
 
 
 // SEO
-export async function generateMetadata({ params}:{ params: { slug?: string[] } }) {
+export async function generateMetadata({ params}:Props): Promise<Metadata> {
   const filter = params.slug?.join(", ") || "all";
 
   return {

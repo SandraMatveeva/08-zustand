@@ -2,9 +2,10 @@
 
 import css from "./CreateNote.module.css";
 import CreateNoteClient from "./CreateNote.client";
+import { Metadata } from "next";
 
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "Create note",
   description: "Create a new note in NoteHub",
   openGraph: {
